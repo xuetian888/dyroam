@@ -2,7 +2,7 @@
 (function () {
   if (!new URLSearchParams(location.search).has('online')) return;
   const fix = () => document.querySelectorAll('iframe').forEach(f => {
-    if (f.src && f.src.includes('scene') && !f.src.includes('online=1')) {
+    f.name = 'dyonline'; if (f.src && f.src.includes('scene') && !f.src.includes('online=1')) {
       f.src += (f.src.includes('?') ? '&' : '?') + 'online=1';
     }
   });
