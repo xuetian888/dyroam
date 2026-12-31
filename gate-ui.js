@@ -8,7 +8,7 @@
   const players = new Map();
   const css = document.createElement('style');
   css.textContent = `
-  #dyOnline{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:99999;cursor:pointer;
+  #dyOnline{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 56px);right:max(10px,env(safe-area-inset-right));z-index:99999;cursor:pointer;
     background:rgba(255,255,255,.85);backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(0,0,0,.06);border-radius:99px;
     padding:9px 16px;font-size:13.5px;font-weight:600;font-family:-apple-system,"PingFang SC",sans-serif;color:#1d1d1f;
     box-shadow:0 12px 32px rgba(0,0,0,.16)}
