@@ -4,7 +4,7 @@
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } },
                   set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
   let nick = store.get('dyroam-nick') || ('漫游者' + Math.floor(Math.random() * 900 + 100));
-  let ws; function connect(){ ws = new WebSocket('wss://ws.ixueyn.dpdns.org/?map=dayu&role=ui'); ws.onopen=onOpen; ws.onclose=onClose; ws.onmessage=onMsg; }
+  let ws; function connect(){ ws = new WebSocket('wss://ws.ixueyn.dpdns.org/?map=dayu'); ws.onopen=onOpen; ws.onclose=onClose; ws.onmessage=onMsg; }
   const players = new Map();
   const css = document.createElement('style');
   css.textContent = `
@@ -121,12 +121,52 @@
     else if (m.t === 'nick') { const p = players.get(m.id); if (p) {  p.nick = m.nick; } }
     else if (m.t === 'chat') line('<b>' + esc(m.nick) + '</b> ' + esc(m.text));
     else if (m.t === 'pm') line('<b>私聊 ' + esc(m.nick) + '</b> ' + esc(m.text));
+    else if (m.t === 'pos') { const p = players.get(m.id); if (p) Object.assign(p, m); }
   };
   function send() {
     const text = input.value.trim(); if (!text) return;
     ws.send(JSON.stringify({ t: 'chat', text })); input.value = '';
   }
   connect();
+  let myPose = null, lastKey = '';
+  setInterval(() => {
+    try {
+      const p = JSON.parse(store.get('dayu.return.v1') || 'null');
+      if (!p) return;
+      myPose = p;
+      const key = [p.site, p.x, p.z, p.level, p.yaw].join(',');
+      if (key !== lastKey && ws.readyState === 1) {
+        lastKey = key;
+        ws.send(JSON.stringify({ t: 'pos', x: p.x, y: p.level || 0, z: p.z, ry: p.yaw, site: p.site }));
+      }
+    } catch {}
+  }, 700);
+  const markers = new Map();
+  setInterval(() => {
+    for (const p of players.values()) {
+      let el = markers.get(p.id);
+      let show = false;
+      if (myPose && p.x != null && p.site === myPose.site && p.nick !== nick) {
+        const dx = p.x - myPose.x, dz = p.z - myPose.z;
+        const dist = Math.hypot(dx, dz);
+        const fx = -Math.sin(myPose.yaw), fz = -Math.cos(myPose.yaw);
+        const ahead = dx * fx + dz * fz, side = dx * -fz + dz * fx;
+        if (dist > 1.2 && dist < 220 && ahead > 0.5) {
+          const focal = (innerHeight / 2) / Math.tan(((myPose.fov || 46) * Math.PI / 180) / 2);
+          const sx = innerWidth / 2 + side / ahead * focal;
+          const sy = innerHeight / 2 - (((p.y || 0) + 1.9 - ((myPose.level || 0) + 1.7)) / ahead + Math.tan(myPose.pitch || 0)) * focal;
+          if (sx > -80 && sx < innerWidth + 80 && sy > -80 && sy < innerHeight + 80) {
+            if (!el) { el = document.createElement('div');
+              el.style.cssText = 'position:fixed;z-index:99997;transform:translate(-50%,-100%);pointer-events:none;font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.65);font-family:-apple-system,"PingFang SC",sans-serif';
+              document.documentElement.appendChild(el); markers.set(p.id, el); }
+            el.textContent = '🧑 ' + p.nick + ' · ' + Math.round(dist) + 'm';
+            el.style.left = sx + 'px'; el.style.top = sy + 'px'; show = true;
+          }
+        }
+      }
+      if (el) el.style.display = show ? '' : 'none';
+    }
+  }, 200);
   chat.querySelector('#dySend').onclick = send;
   input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); e.stopPropagation(); });
 })();
