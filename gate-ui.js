@@ -43,7 +43,7 @@
       bottom:calc(max(10px,env(safe-area-inset-bottom)) + 68px)}
     #dyMsgs{height:min(120px,24vh)}
     #dyOnline{padding:10px 14px;font-size:13px;min-height:44px;display:flex;align-items:center}
-    #dySet{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));width:auto}
+    #dySet{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));width:auto;transform:none}
     #dySet .row{padding:13px 0}
     #dySend{min-height:44px}#dyInput{min-height:44px}
   }
