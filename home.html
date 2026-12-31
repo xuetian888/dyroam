@@ -100,7 +100,7 @@ function open(url,name){target=url;document.getElementById('mTitle').textContent
 document.querySelectorAll('.row[data-url]').forEach(c=>c.onclick=()=>open(c.dataset.url,c.dataset.map));
 document.querySelectorAll('.row.locked').forEach(c=>c.onclick=()=>showToast('这张地图筹备中，敬请期待'));
 document.getElementById('startBtn').onclick=()=>open('campus.html','大余中学');
-function enterMap(url){
+function enterMap(url){mask.classList.remove('show');
   // 在点击手势内直接全屏加载地图，不跳转页面
   const wrap=document.createElement('div');
   wrap.style.cssText='position:fixed;inset:0;z-index:9999;background:#000';

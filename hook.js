@@ -60,7 +60,7 @@
 setInterval(() => {
   document.getElementById('mlNpc')?.remove();
   document.querySelectorAll('button').forEach(b => { if (b.textContent.includes('隐藏 NPC')) b.remove(); });
-}, 800);
+}, 300);
 (function(){const s=document.createElement('style');s.textContent='#mlNpc{display:none!important}';(document.head||document.documentElement).appendChild(s);})();
 setInterval(() => {
   const walk = root => {
@@ -70,4 +70,4 @@ setInterval(() => {
     });
   };
   walk(document);
-}, 800);
+}, 300);
