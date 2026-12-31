@@ -32,7 +32,26 @@
   #dySet button{border:none;border-radius:99px;background:#0071e3;color:#fff;font-weight:600;padding:9px 18px;font-size:14px;cursor:pointer}
   #dySet .sw{width:46px;height:28px;border-radius:99px;background:#34c759;position:relative;cursor:pointer;flex:none}
   #dySet .sw::after{content:'';position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
-  #dySet .sw.off{background:#d1d1d6}#dySet .sw.off::after{right:20px}`;
+  #dySet .sw.off{background:#d1d1d6}#dySet .sw.off::after{right:20px}
+  #dyChatBtn{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 8px);z-index:100001;
+    width:52px;height:52px;border-radius:50%;border:1px solid rgba(0,0,0,.06);background:rgba(255,255,255,.9);
+    backdrop-filter:blur(18px);font-size:24px;box-shadow:0 12px 32px rgba(0,0,0,.18);cursor:pointer;display:none}
+  #dyChat.collapsed{display:none}
+  @media (pointer:coarse){
+    #dyChatBtn{display:block}
+    #dyChat{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));width:auto;
+      bottom:calc(max(10px,env(safe-area-inset-bottom)) + 68px)}
+    #dyMsgs{height:min(120px,24vh)}
+    #dyOnline{padding:10px 14px;font-size:13px;min-height:44px;display:flex;align-items:center}
+    #dySet{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));width:auto}
+    #dySet .row{padding:13px 0}
+    #dySend{min-height:44px}#dyInput{min-height:44px}
+  }
+  @media (pointer:coarse) and (orientation:landscape){
+    #dyChat{width:min(300px,44vw);right:auto;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 60px)}
+    #dyMsgs{height:min(84px,30vh)}
+    #dyOnline{top:max(8px,env(safe-area-inset-top))}
+  }`;
   document.head.appendChild(css);
   const online = document.createElement('div'); online.id = 'dyOnline'; online.textContent = '联机连接中…';
   const chat = document.createElement('div'); chat.id = 'dyChat';
@@ -43,7 +62,10 @@
     '<div class="row"><span>昵称</span><input type="text" id="dyNick" maxlength="12"></div>' +
     '<div class="row"><span>全屏</span><button id="dyFull">开启全屏</button></div>' +
     '<div class="row"><span>退出联机</span><button id="dyQuit" style="background:#ff3b30">回首页</button></div>';
-  document.body.append(online, chat, panel);
+  const chatBtn = document.createElement('button'); chatBtn.id = 'dyChatBtn'; chatBtn.textContent = '💬';
+  document.body.append(online, chat, panel, chatBtn);
+  if (matchMedia('(pointer:coarse)').matches) chat.classList.add('collapsed');
+  chatBtn.onclick = () => chat.classList.toggle('collapsed');
   const msgs = chat.querySelector('#dyMsgs'), input = chat.querySelector('#dyInput');
   const esc = s => String(s).replace(/[<>&"]/g, '');
   function line(html, sys) {
