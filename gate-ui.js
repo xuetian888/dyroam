@@ -8,9 +8,9 @@
   const players = new Map();
   const css = document.createElement('style');
   css.textContent = `
-  #dyOnline{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 56px);right:max(10px,env(safe-area-inset-right));z-index:99999;cursor:pointer;
+  #dyOnline{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);right:auto;white-space:nowrap;z-index:99999;cursor:pointer;
     background:rgba(255,255,255,.85);backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(0,0,0,.06);border-radius:99px;
-    padding:9px 16px;font-size:13.5px;font-weight:600;font-family:-apple-system,"PingFang SC",sans-serif;color:#1d1d1f;
+    padding:7px 14px;font-size:12.5px;font-weight:600;font-family:-apple-system,"PingFang SC",sans-serif;color:#1d1d1f;
     box-shadow:0 12px 32px rgba(0,0,0,.16)}
   #dyChat{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:99999;
     width:min(320px,calc(100vw - 20px));font-family:-apple-system,"PingFang SC",sans-serif;color:#1d1d1f}
@@ -22,7 +22,7 @@
   #dyInput{flex:1;border:1px solid rgba(0,0,0,.08);border-radius:99px;padding:11px 16px;font-size:16px;
     background:rgba(255,255,255,.9);outline:none;min-width:0}
   #dySend{border:none;border-radius:99px;background:#0071e3;color:#fff;font-weight:600;padding:0 20px;font-size:14px;cursor:pointer}
-  #dySet{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 50px);right:max(10px,env(safe-area-inset-right));z-index:100000;
+  #dySet{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 46px);left:50%;transform:translateX(-50%);right:auto;z-index:100000;
     width:min(280px,calc(100vw - 20px));background:rgba(255,255,255,.94);backdrop-filter:blur(20px) saturate(160%);
     border:1px solid rgba(0,0,0,.06);border-radius:20px;padding:16px;box-shadow:0 16px 40px rgba(0,0,0,.2);
     font-family:-apple-system,"PingFang SC",sans-serif;color:#1d1d1f;display:none}
@@ -65,7 +65,24 @@
   const chatBtn = document.createElement('button'); chatBtn.id = 'dyChatBtn'; chatBtn.textContent = '💬';
   document.documentElement.append(online, chat, panel, chatBtn);
   if (matchMedia('(pointer:coarse)').matches) chat.classList.add('collapsed');
-  chatBtn.onclick = () => chat.classList.toggle('collapsed');
+  let dragged = false;
+  chatBtn.addEventListener('pointerdown', e => {
+    dragged = false;
+    const sx = e.clientX, sy = e.clientY, r = chatBtn.getBoundingClientRect();
+    const move = ev => {
+      if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) > 6) dragged = true;
+      if (!dragged) return;
+      chatBtn.style.left = Math.min(innerWidth - 56, Math.max(4, r.left + ev.clientX - sx)) + 'px';
+      chatBtn.style.top = Math.min(innerHeight - 56, Math.max(4, r.top + ev.clientY - sy)) + 'px';
+      chatBtn.style.bottom = 'auto';
+    };
+    const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up);
+      store.set('dyroam-chatbtn', chatBtn.style.left + ',' + chatBtn.style.top); };
+    addEventListener('pointermove', move); addEventListener('pointerup', up);
+  });
+  chatBtn.onclick = () => { if (!dragged) chat.classList.toggle('collapsed'); };
+  const savedBtn = store.get('dyroam-chatbtn');
+  if (savedBtn) { const [l, t] = savedBtn.split(','); chatBtn.style.left = l; chatBtn.style.top = t; chatBtn.style.bottom = 'auto'; }
   const msgs = chat.querySelector('#dyMsgs'), input = chat.querySelector('#dyInput');
   const esc = s => String(s).replace(/[<>&"]/g, '');
   function line(html, sys) {

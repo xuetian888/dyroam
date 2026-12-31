@@ -30,6 +30,9 @@
     else document.documentElement.requestFullscreen?.().catch(() => {});
   };
   document.documentElement.appendChild(b);
+  const syncFs = () => { b.style.display = document.fullscreenElement ? 'none' : ''; };
+  document.addEventListener('fullscreenchange', syncFs);
+  setInterval(syncFs, 1000); syncFs();
 })();
 // 删除「隐藏 NPC」按钮（外层 + 场景内都删）
 (function () {
