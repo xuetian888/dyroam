@@ -59,7 +59,7 @@ font-size:14px;font-weight:600;color:#1d1d1f;z-index:70;opacity:0;pointer-events
 <div class="logo">大余漫游</div>
 <div class="slogan">一个公益的开放世界<br>走进大余的学校与山水，慢慢逛</div>
 <button class="start" id="startBtn">开始漫游</button>
-<div class="serverline">当前模式 <b id="modeTxt">单机</b> · 地图持续扩展中</div>
+<div class="serverline">地图持续扩展中</div>
 </section>
 
 <div class="notice glass"><span>📢</span><span><b>大余中学</b> 已开放，联机筹备中，更多地图陆续加入。</span></div>
@@ -83,7 +83,6 @@ font-size:14px;font-weight:600;color:#1d1d1f;z-index:70;opacity:0;pointer-events
 </main>
 <footer>大余漫游 dyroam · 公益开放世界<br>校园部分基于 DayuCampus 开源项目（MIT）</footer>
 
-<button id="modeBtn" class="glass">模式：单机 ▸</button>
 
 <div id="mask"><div class="panel glass">
 <h3 id="mTitle">选择服务器</h3><div class="hint">选择进入方式</div>
@@ -94,11 +93,8 @@ font-size:14px;font-weight:600;color:#1d1d1f;z-index:70;opacity:0;pointer-events
 <div class="toast glass" id="toast"></div>
 
 <script>
-let mode=localStorage.getItem('dyroam-mode')||'solo',target='campus.html';
-const btn=document.getElementById('modeBtn'),mask=document.getElementById('mask'),toast=document.getElementById('toast');
-function showToast(t){toast.textContent=t;toast.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>toast.classList.remove('show'),2200)}
-function render(){btn.textContent='模式：'+(mode==='solo'?'单机':'联机')+' ▸';document.getElementById('modeTxt').textContent=mode==='solo'?'单机':'联机'}
-btn.onclick=()=>{mode=mode==='solo'?'online':'solo';localStorage.setItem('dyroam-mode',mode);render();showToast(mode==='solo'?'已切换单机模式':'已切换联机模式（服务器筹备中）')};render();
+let target='campus.html';
+const mask=document.getElementById('mask'),toast=document.getElementById('toast');
 function open(url,name){target=url;document.getElementById('mTitle').textContent=name+' · 选择服务器';mask.classList.add('show')}
 document.querySelectorAll('.row[data-url]').forEach(c=>c.onclick=()=>open(c.dataset.url,c.dataset.map));
 document.querySelectorAll('.row.locked').forEach(c=>c.onclick=()=>showToast('这张地图筹备中，敬请期待'));
