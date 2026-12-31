@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+curl -sL https://codeload.github.com/DayuCampus/dayu-campus/tar.gz/refs/heads/main -o /tmp/src.tgz
+mkdir -p /tmp/src && tar xzf /tmp/src.tgz -C /tmp/src --strip-components=1
+rm -rf dist && cp -r /tmp/src/docs dist
+rm -rf dist/together dist/field dist/film dist/guide.html dist/cooperate.html dist/join.html dist/channel.json dist/SHA256SUMS.sig.json dist/SHA256SUMS.txt
+grep -rl "dayu-campus-mail.jelsonwang\|formspree.io" dist | xargs sed -i 's|https://dayu-campus-mail.jelsonwang.chatgpt.site|https://dyroam.invalid|g; s|https://formspree.io/f/[a-z]*|https://dyroam.invalid/f|g' || true
+cp /tmp/src/LICENSE dist/LICENSE.txt || true
+find dist -type f | wc -l
