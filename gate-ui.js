@@ -61,9 +61,15 @@
     '<div class="row"><span>聊天大厅</span><div class="sw" id="dySwChat"></div></div>' +
     '<div class="row"><span>昵称</span><input type="text" id="dyNick" maxlength="12"></div>' +
     '<div class="row"><span>全屏</span><button id="dyFull">开启全屏</button></div>' +
+    '<div class="row"><span>联机按钮</span><button id="dyHide">隐藏</button></div>' +
     '<div class="row"><span>退出联机</span><button id="dyQuit" style="background:#ff3b30">回首页</button></div>';
+  const restore = document.createElement('button');
+  restore.textContent = '联机';
+  restore.style.cssText = 'position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:99998;display:none;background:rgba(255,255,255,.5);border:0;border-radius:999px;padding:3px 9px;font-size:11px;color:#333;backdrop-filter:blur(8px)';
+  restore.onclick = () => { online.style.display=''; restore.style.display='none'; store.set('dyroam-pill','1'); };
   const chatBtn = document.createElement('button'); chatBtn.id = 'dyChatBtn'; chatBtn.textContent = '💬';
-  document.documentElement.append(online, chat, panel, chatBtn);
+  document.documentElement.append(online, chat, panel, chatBtn, restore);
+  if (store.get('dyroam-pill') === '0') { online.style.display = 'none'; restore.style.display = 'block'; }
   if (matchMedia('(pointer:coarse)').matches) chat.classList.add('collapsed');
   let dragged = false;
   chatBtn.addEventListener('pointerdown', e => {
@@ -101,6 +107,7 @@
     if (document.fullscreenElement) document.exitFullscreen();
     else document.documentElement.requestFullscreen?.().catch(() => {});
   };
+  panel.querySelector('#dyHide').onclick = () => { online.style.display = 'none'; restore.style.display = 'block'; panel.style.display = 'none'; store.set('dyroam-pill','0'); };
   panel.querySelector('#dyQuit').onclick = () => { location.href = 'index.html'; };
   const sw = panel.querySelector('#dySwChat');
   sw.onclick = () => { chat.style.display = sw.classList.toggle('off') ? 'none' : ''; };
