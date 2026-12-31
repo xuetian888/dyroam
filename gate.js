@@ -45,3 +45,4 @@
   new MutationObserver(kill).observe(document.documentElement, { childList: true, subtree: true });
   kill();
 })();
+(function(){const s=document.createElement('style');s.textContent='#mlNpc{display:none!important}';document.head.appendChild(s);})();
