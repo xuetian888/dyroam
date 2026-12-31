@@ -1,19 +1,21 @@
 // dyroam 联机层：注入校园场景。一个地图一个房间（map=dayu）。
 // 聊天总框 + 气泡（头顶投影，拿到相机时）+ 在线列表。人物同步见 syncPos。
 (function () {
-  if (!new URLSearchParams(location.search).has('online') && localStorage.getItem('dyroam-online') !== '1') return;
-  if (window.top !== window && !location.pathname.includes('scene')) return;
-  const nick = localStorage.getItem('dyroam-nick') || ('漫游者' + Math.floor(Math.random() * 900 + 100));
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} }
+  };
+  let nick = store.get('dyroam-nick') || ('漫游者' + Math.floor(Math.random() * 900 + 100));
   const ws = new WebSocket('wss://ws.ixueyn.dpdns.org/?map=dayu');
   const players = new Map();
   let myId = null;
 
   const css = document.createElement('style');
   css.textContent = `
-  #dyChat{position:fixed;left:14px;bottom:14px;z-index:9999;width:min(320px,calc(100vw - 28px));
+  #dyChat{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:9999;width:min(320px,calc(100vw - 20px));
     font-family:-apple-system,"PingFang SC",sans-serif;color:#1d1d1f}
   #dyMsgs{background:rgba(255,255,255,.78);backdrop-filter:blur(18px) saturate(160%);
-    border:1px solid rgba(0,0,0,.06);border-radius:18px;padding:10px 14px;height:132px;overflow-y:auto;
+    border:1px solid rgba(0,0,0,.06);border-radius:18px;padding:10px 14px;height:min(132px,26vh);overflow-y:auto;
     font-size:13.5px;line-height:1.55;box-shadow:0 12px 32px rgba(0,0,0,.14)}
   #dyMsgs .sys{color:#86868b;font-size:12.5px}
   #dyMsgs b{color:#0071e3;font-weight:600}
@@ -21,7 +23,7 @@
   #dyInput{flex:1;border:1px solid rgba(0,0,0,.08);border-radius:99px;padding:11px 16px;font-size:14px;
     background:rgba(255,255,255,.88);backdrop-filter:blur(18px);outline:none;min-width:0}
   #dySend{border:none;border-radius:99px;background:#0071e3;color:#fff;font-weight:600;padding:0 20px;font-size:14px;cursor:pointer}
-  #dyOnline{position:fixed;top:14px;right:14px;z-index:9999;background:rgba(255,255,255,.78);
+  #dyOnline{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));cursor:pointer;z-index:9999;background:rgba(255,255,255,.78);
     backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(0,0,0,.06);border-radius:99px;
     padding:8px 16px;font-size:13px;font-family:-apple-system,"PingFang SC",sans-serif;color:#1d1d1f;
     box-shadow:0 12px 32px rgba(0,0,0,.12)}
@@ -31,12 +33,53 @@
   .dyName{position:fixed;z-index:9998;transform:translate(-50%,-100%);pointer-events:none;
     font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.65);
     font-family:-apple-system,"PingFang SC",sans-serif}`;
+  css.textContent += `
+  #dySet{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 48px);right:max(10px,env(safe-area-inset-right));z-index:10000;
+    width:min(280px,calc(100vw - 20px));background:rgba(255,255,255,.92);backdrop-filter:blur(20px) saturate(160%);
+    border:1px solid rgba(0,0,0,.06);border-radius:20px;padding:16px;box-shadow:0 16px 40px rgba(0,0,0,.18);
+    font-family:-apple-system,"PingFang SC",sans-serif;color:#1d1d1f;display:none}
+  #dySet h3{margin:0 0 12px;font-size:16px}
+  #dySet .row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;font-size:14px;border-top:1px solid rgba(0,0,0,.06)}
+  #dySet input[type=text]{width:130px;border:1px solid rgba(0,0,0,.1);border-radius:10px;padding:7px 10px;font-size:14px;text-align:right}
+  #dySet button{border:none;border-radius:99px;background:#0071e3;color:#fff;font-weight:600;padding:9px 18px;font-size:14px;cursor:pointer}
+  #dySet .sw{width:46px;height:28px;border-radius:99px;background:#34c759;position:relative;cursor:pointer;flex:none}
+  #dySet .sw::after{content:'';position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+  #dySet .sw.off{background:#d1d1d6}#dySet .sw.off::after{right:20px}
+  @media (max-width:640px){#dyMsgs{font-size:13px}#dyInput{font-size:16px}}`;
   document.head.appendChild(css);
 
   const online = document.createElement('div'); online.id = 'dyOnline'; online.textContent = '联机连接中…';
   const chat = document.createElement('div'); chat.id = 'dyChat';
   chat.innerHTML = '<div id="dyMsgs"></div><div id="dyBar"><input id="dyInput" placeholder="说点什么…" maxlength="120"><button id="dySend">发送</button></div>';
-  document.body.append(online, chat);
+  const setPanel = document.createElement('div'); setPanel.id = 'dySet';
+  setPanel.innerHTML = '<h3>联机设置</h3>' +
+    '<div class="row"><span>联机</span><div class="sw" id="dySwOnline"></div></div>' +
+    '<div class="row"><span>聊天大厅</span><div class="sw" id="dySwChat"></div></div>' +
+    '<div class="row"><span>昵称</span><input type="text" id="dyNick" maxlength="12"></div>' +
+    '<div class="row"><span>全屏</span><button id="dyFull">开启全屏</button></div>';
+  document.body.append(online, chat, setPanel);
+  online.title = '联机设置';
+  online.onclick = () => { setPanel.style.display = setPanel.style.display === 'block' ? 'none' : 'block'; };
+  const nickInput = setPanel.querySelector('#dyNick'); nickInput.value = nick;
+  nickInput.onchange = () => {
+    nick = nickInput.value.trim() || nick; nickInput.value = nick; store.set('dyroam-nick', nick);
+    if (ws.readyState === 1) ws.send(JSON.stringify({ t: 'nick', nick }));
+  };
+  setPanel.querySelector('#dyFull').onclick = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen?.().catch(() => {});
+  };
+  const swChat = setPanel.querySelector('#dySwChat');
+  swChat.onclick = () => {
+    const off = swChat.classList.toggle('off');
+    chat.style.display = off ? 'none' : '';
+  };
+  const swOnline = setPanel.querySelector('#dySwOnline');
+  swOnline.onclick = () => {
+    const off = swOnline.classList.toggle('off');
+    if (off) { ws.close(); online.textContent = '⚪ 联机已关 · 点开设置'; }
+    else location.reload();
+  };
   const msgs = chat.querySelector('#dyMsgs'), input = chat.querySelector('#dyInput');
   function line(html, sys) {
     const d = document.createElement('div'); if (sys) d.className = 'sys';
@@ -91,7 +134,7 @@
   let myPose = null, lastSent = '';
   setInterval(() => {
     try {
-      const p = JSON.parse(localStorage.getItem('dayu.return.v1') || 'null');
+      const p = JSON.parse(store.get('dayu.return.v1') || 'null');
       if (!p) return;
       myPose = p;
       const key = [p.site, p.x, p.z, p.level, p.yaw].join(',');
