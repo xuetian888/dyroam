@@ -55,7 +55,7 @@
   Promise.all([
     fetch('hook.js').then(r => r.text()),
     fetch('online.js').then(r => r.text())
-  ]).then(([h, o]) => { payload = '<script>' + h + '<\/script><script>window.name="dyonline";' + o + '<\/script>'; })
+  ]).then(([h, o]) => { payload = '<script>try{' + h + '}catch(e){}<\/script><script>window.name="dyonline";addEventListener("load",()=>setTimeout(()=>{try{' + o + '}catch(e){}},3000));<\/script>'; })
     .catch(() => {});
   Object.defineProperty(HTMLIFrameElement.prototype, 'srcdoc', {
     configurable: true,
