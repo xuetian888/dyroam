@@ -1,7 +1,7 @@
 // dyroam 联机层：注入校园场景。一个地图一个房间（map=dayu）。
 // 聊天总框 + 气泡（头顶投影，拿到相机时）+ 在线列表。人物同步见 syncPos。
 (function () {
-  if (!new URLSearchParams(location.search).has('online') && !String(window.name).includes('dyonline')) return; // 单机不加载联机层
+  if (!new URLSearchParams(location.search).has('online') && !String(window.name).includes('dyonline') && !document.referrer.includes('online=1')) return; // 单机不加载联机层
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch {} }
