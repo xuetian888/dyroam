@@ -31,3 +31,14 @@
   };
   document.documentElement.appendChild(b);
 })();
+// 删除「隐藏 NPC」按钮（外层 + 场景内都删）
+(function () {
+  const kill = () => {
+    document.getElementById('mlNpc')?.remove();
+    document.querySelectorAll('button').forEach(b => {
+      if (b.textContent.includes('隐藏 NPC')) b.remove();
+    });
+  };
+  new MutationObserver(kill).observe(document.documentElement, { childList: true, subtree: true });
+  kill();
+})();
