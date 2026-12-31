@@ -9,3 +9,4 @@ cp /tmp/src/LICENSE dist/LICENSE.txt || true
 find dist -type f | wc -l
 cp dist/index.html dist/campus.html
 cp home.html dist/index.html
+cp demo.html dist/demo.html
