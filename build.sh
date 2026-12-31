@@ -13,6 +13,8 @@ cp demo.html dist/demo.html
 cp online.js dist/online.js
 cp hook.js dist/hook.js
 cp gate.js dist/gate.js
+cp gate-ui.js dist/gate-ui.js
+python3 -c "import pathlib; p=pathlib.Path('dist/campus.html'); s=p.read_text(); s=s.replace('</body>','<script src=\"gate-ui.js\"></script></body>',1); p.write_text(s)"
 python3 -c "import pathlib; p=pathlib.Path('dist/campus.html'); s=p.read_text(); s=s.replace('</body>','<script src=\"gate.js\"></script></body>',1); p.write_text(s)"
 python3 -c "import pathlib; p=pathlib.Path('dist/scene.html'); s=p.read_text(); s=s.replace('<head>','<head><script src=\"hook.js\"></script>',1); p.write_text(s)"
 python3 -c "import pathlib; p=pathlib.Path('dist/scene.html'); s=p.read_text(); s=s.replace('</body>','<script src=\"online.js\"></script></body>',1); p.write_text(s)"

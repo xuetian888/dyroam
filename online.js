@@ -58,7 +58,7 @@
     '<div class="row"><span>聊天大厅</span><div class="sw" id="dySwChat"></div></div>' +
     '<div class="row"><span>昵称</span><input type="text" id="dyNick" maxlength="12"></div>' +
     '<div class="row"><span>全屏</span><button id="dyFull">开启全屏</button></div>';
-  document.body.append(online, chat, setPanel);
+  if (window.top === window) document.body.append(online, chat, setPanel); // iframe 内 UI 由外层 gate-ui 负责
   online.title = '联机设置';
   online.onclick = () => { setPanel.style.display = setPanel.style.display === 'block' ? 'none' : 'block'; };
   const nickInput = setPanel.querySelector('#dyNick'); nickInput.value = nick;
@@ -205,4 +205,13 @@
     }
   })();
   window.__dyroam = { ws, players, get myId() { return myId; } };
+})();
+
+// 删除原场景的「隐藏 NPC」按钮
+(function () {
+  const kill = () => document.querySelectorAll('button').forEach(b => {
+    if (b.textContent.includes('隐藏 NPC') || b.textContent.includes('隐藏NPC')) b.remove();
+  });
+  new MutationObserver(kill).observe(document.documentElement, { childList: true, subtree: true });
+  kill();
 })();

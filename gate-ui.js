@@ -1,0 +1,85 @@
+// 联机 UI 放在最外层页面，保证可见：在线人数/设置/聊天大厅/全屏。
+(function () {
+  if (!new URLSearchParams(location.search).has('online')) return;
+  const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+                  set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+  let nick = store.get('dyroam-nick') || ('漫游者' + Math.floor(Math.random() * 900 + 100));
+  const ws = new WebSocket('wss://ws.ixueyn.dpdns.org/?map=dayu&role=ui');
+  const players = new Map();
+  const css = document.createElement('style');
+  css.textContent = `
+  #dyOnline{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:99999;cursor:pointer;
+    background:rgba(255,255,255,.85);backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(0,0,0,.06);border-radius:99px;
+    padding:9px 16px;font-size:13.5px;font-weight:600;font-family:-apple-system,"PingFang SC",sans-serif;color:#1d1d1f;
+    box-shadow:0 12px 32px rgba(0,0,0,.16)}
+  #dyChat{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:99999;
+    width:min(320px,calc(100vw - 20px));font-family:-apple-system,"PingFang SC",sans-serif;color:#1d1d1f}
+  #dyMsgs{background:rgba(255,255,255,.8);backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(0,0,0,.06);
+    border-radius:18px;padding:10px 14px;height:min(132px,26vh);overflow-y:auto;font-size:13.5px;line-height:1.55;
+    box-shadow:0 12px 32px rgba(0,0,0,.14)}
+  #dyMsgs .sys{color:#86868b;font-size:12.5px}#dyMsgs b{color:#0071e3}
+  #dyBar{display:flex;gap:8px;margin-top:8px}
+  #dyInput{flex:1;border:1px solid rgba(0,0,0,.08);border-radius:99px;padding:11px 16px;font-size:16px;
+    background:rgba(255,255,255,.9);outline:none;min-width:0}
+  #dySend{border:none;border-radius:99px;background:#0071e3;color:#fff;font-weight:600;padding:0 20px;font-size:14px;cursor:pointer}
+  #dySet{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 50px);right:max(10px,env(safe-area-inset-right));z-index:100000;
+    width:min(280px,calc(100vw - 20px));background:rgba(255,255,255,.94);backdrop-filter:blur(20px) saturate(160%);
+    border:1px solid rgba(0,0,0,.06);border-radius:20px;padding:16px;box-shadow:0 16px 40px rgba(0,0,0,.2);
+    font-family:-apple-system,"PingFang SC",sans-serif;color:#1d1d1f;display:none}
+  #dySet h3{margin:0 0 8px;font-size:16px}
+  #dySet .row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;font-size:14px;border-top:1px solid rgba(0,0,0,.06)}
+  #dySet input[type=text]{width:130px;border:1px solid rgba(0,0,0,.1);border-radius:10px;padding:7px 10px;font-size:14px;text-align:right}
+  #dySet button{border:none;border-radius:99px;background:#0071e3;color:#fff;font-weight:600;padding:9px 18px;font-size:14px;cursor:pointer}
+  #dySet .sw{width:46px;height:28px;border-radius:99px;background:#34c759;position:relative;cursor:pointer;flex:none}
+  #dySet .sw::after{content:'';position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+  #dySet .sw.off{background:#d1d1d6}#dySet .sw.off::after{right:20px}`;
+  document.head.appendChild(css);
+  const online = document.createElement('div'); online.id = 'dyOnline'; online.textContent = '联机连接中…';
+  const chat = document.createElement('div'); chat.id = 'dyChat';
+  chat.innerHTML = '<div id="dyMsgs"></div><div id="dyBar"><input id="dyInput" placeholder="聊天大厅，说点什么…" maxlength="120"><button id="dySend">发送</button></div>';
+  const panel = document.createElement('div'); panel.id = 'dySet';
+  panel.innerHTML = '<h3>联机设置</h3>' +
+    '<div class="row"><span>聊天大厅</span><div class="sw" id="dySwChat"></div></div>' +
+    '<div class="row"><span>昵称</span><input type="text" id="dyNick" maxlength="12"></div>' +
+    '<div class="row"><span>全屏</span><button id="dyFull">开启全屏</button></div>' +
+    '<div class="row"><span>退出联机</span><button id="dyQuit" style="background:#ff3b30">回首页</button></div>';
+  document.body.append(online, chat, panel);
+  const msgs = chat.querySelector('#dyMsgs'), input = chat.querySelector('#dyInput');
+  const esc = s => String(s).replace(/[<>&"]/g, '');
+  function line(html, sys) {
+    const d = document.createElement('div'); if (sys) d.className = 'sys';
+    d.innerHTML = html; msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
+    while (msgs.children.length > 60) msgs.firstChild.remove();
+  }
+  function render() { online.textContent = '🟢 联机一服 · ' + players.size + ' 人在线 · 设置'; }
+  online.onclick = () => { panel.style.display = panel.style.display === 'block' ? 'none' : 'block'; };
+  const nickInput = panel.querySelector('#dyNick'); nickInput.value = nick;
+  nickInput.onchange = () => {
+    nick = nickInput.value.trim() || nick; nickInput.value = nick; store.set('dyroam-nick', nick);
+    if (ws.readyState === 1) ws.send(JSON.stringify({ t: 'nick', nick }));
+  };
+  panel.querySelector('#dyFull').onclick = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen?.().catch(() => {});
+  };
+  panel.querySelector('#dyQuit').onclick = () => { location.href = 'index.html'; };
+  const sw = panel.querySelector('#dySwChat');
+  sw.onclick = () => { chat.style.display = sw.classList.toggle('off') ? 'none' : ''; };
+  ws.onopen = () => ws.send(JSON.stringify({ t: 'nick', nick }));
+  ws.onclose = () => { online.textContent = '🔴 联机已断开'; };
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.t === 'welcome') { m.players.forEach(p => players.set(p.id, p)); render(); line('已进入联机一服，你是「' + esc(nick) + '」', true); }
+    else if (m.t === 'join') { players.set(m.player.id, m.player); render(); }
+    else if (m.t === 'leave') { const p = players.get(m.id); if (p) line(esc(p.nick) + ' 离开了', true); players.delete(m.id); render(); }
+    else if (m.t === 'nick') { const p = players.get(m.id); if (p) { if (p.nick !== m.nick) line(esc(m.nick) + ' 来了', true); p.nick = m.nick; } }
+    else if (m.t === 'chat') line('<b>' + esc(m.nick) + '</b> ' + esc(m.text));
+    else if (m.t === 'pm') line('<b>私聊 ' + esc(m.nick) + '</b> ' + esc(m.text));
+  };
+  function send() {
+    const text = input.value.trim(); if (!text) return;
+    ws.send(JSON.stringify({ t: 'chat', text })); input.value = '';
+  }
+  chat.querySelector('#dySend').onclick = send;
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); e.stopPropagation(); });
+})();
