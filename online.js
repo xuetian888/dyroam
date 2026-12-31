@@ -66,7 +66,7 @@
     } else if (m.t === 'leave') {
       const p = players.get(m.id);
       if (p) { line(esc(p.nick) + ' 离开了', true); p.bubbleEl?.remove(); p.nameEl?.remove(); }
-      players.delete(m.id); renderOnline();
+      if (p && p.model) { p.model.parent?.remove(p.model); } players.delete(m.id); renderOnline();
     } else if (m.t === 'nick') {
       const p = players.get(m.id);
       if (p && p.nick !== m.nick) { p.nick = m.nick; line(esc(m.nick) + ' 来了', true); }
@@ -122,8 +122,31 @@
     if (sx < -80 || sx > innerWidth + 80 || sy < -80 || sy > innerHeight + 80) return null;
     return { x: sx, y: sy, dist };
   }
+  // 3D 人物：用原场景自带角色模型（hook.js 截获），放进场景
+  let figureFn = null;
+  function ensureModel(p) {
+    if (p.model || !window.__dyScene || !window.__dyTHREE) return;
+    if (!figureFn) figureFn = window.__dyFindFigure && window.__dyFindFigure();
+    if (!figureFn) return;
+    try {
+      p.model = figureFn({});
+      window.__dyScene.add(p.model);
+    } catch {}
+  }
   (function frame() {
     requestAnimationFrame(frame);
+    for (const p of players.values()) {
+      if (p.id === myId || p.x == null) continue;
+      ensureModel(p);
+      if (p.model) {
+        const sameSite = myPose && p.site === myPose.site;
+        p.model.visible = !!sameSite;
+        if (sameSite) {
+          p.model.position.set(p.x, p.y || 0, p.z);
+          p.model.rotation.y = (p.ry || 0) + Math.PI;
+        }
+      }
+    }
     for (const p of players.values()) {
       if (p.id === myId) continue;
       const pt = project(p);
