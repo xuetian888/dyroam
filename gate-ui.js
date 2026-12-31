@@ -151,7 +151,7 @@
         const dist = Math.hypot(dx, dz);
         const fx = -Math.sin(myPose.yaw), fz = -Math.cos(myPose.yaw);
         const ahead = dx * fx + dz * fz, side = dx * -fz + dz * fx;
-        if (dist > 1.2 && dist < 220 && ahead > 0.5) {
+        if (dist > 1.2 && dist < 30 && ahead > 0.5) {
           const focal = (innerHeight / 2) / Math.tan(((myPose.fov || 46) * Math.PI / 180) / 2);
           const sx = innerWidth / 2 + side / ahead * focal;
           const sy = innerHeight / 2 - (((p.y || 0) + 1.9 - ((myPose.level || 0) + 1.7)) / ahead + Math.tan(myPose.pitch || 0)) * focal;
@@ -159,7 +159,7 @@
             if (!el) { el = document.createElement('div');
               el.style.cssText = 'position:fixed;z-index:99997;transform:translate(-50%,-100%);pointer-events:none;font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.65);font-family:-apple-system,"PingFang SC",sans-serif';
               document.documentElement.appendChild(el); markers.set(p.id, el); }
-            el.textContent = '🧑 ' + p.nick + ' · ' + Math.round(dist) + 'm';
+            el.textContent = p.nick;
             el.style.left = sx + 'px'; el.style.top = sy + 'px'; show = true;
           }
         }

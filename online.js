@@ -151,7 +151,7 @@
     if (!myPose || p.site !== myPose.site || p.x == null) return null;
     const dx = p.x - myPose.x, dz = p.z - myPose.z;
     const dist = Math.hypot(dx, dz);
-    if (dist < 1.2 || dist > 220) return null;
+    if (dist < 1.2 || dist > 30) return null;
     // yaw: 0 朝 -z（three 惯例），前方向量 (-sin yaw, -cos yaw)
     const fx = -Math.sin(myPose.yaw), fz = -Math.cos(myPose.yaw);
     const rx = -fz, rz = fx;
@@ -199,7 +199,7 @@
         p.nameEl = document.createElement('div'); p.nameEl.className = 'dyName';
         document.body.appendChild(p.nameEl);
       }
-      p.nameEl.textContent = '🧑 ' + p.nick + ' · ' + Math.round(pt.dist) + 'm';
+      p.nameEl.textContent = p.nick;
       p.nameEl.style.left = pt.x + 'px'; p.nameEl.style.top = pt.y + 'px';
       if (p.bubbleEl) { p.bubbleEl.style.display = ''; p.bubbleEl.style.left = pt.x + 'px'; p.bubbleEl.style.top = (pt.y - 22) + 'px'; }
     }
