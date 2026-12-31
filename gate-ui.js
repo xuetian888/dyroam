@@ -4,7 +4,7 @@
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } },
                   set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
   let nick = store.get('dyroam-nick') || ('漫游者' + Math.floor(Math.random() * 900 + 100));
-  const ws = new WebSocket('wss://ws.ixueyn.dpdns.org/?map=dayu&role=ui');
+  let ws; function connect(){ ws = new WebSocket('wss://ws.ixueyn.dpdns.org/?map=dayu&role=ui'); ws.onopen=onOpen; ws.onclose=onClose; ws.onmessage=onMsg; }
   const players = new Map();
   const css = document.createElement('style');
   css.textContent = `
@@ -96,7 +96,7 @@
     d.innerHTML = html; msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
     while (msgs.children.length > 60) msgs.firstChild.remove();
   }
-  function render() { online.textContent = '🟢 联机一服 · ' + players.size + ' 人在线 · 设置'; }
+  function render() { online.textContent = '🟢 联机一服 · ' + Math.max(1, players.size) + ' 人在线 · 设置'; }
   online.onclick = () => { panel.style.display = panel.style.display === 'block' ? 'none' : 'block'; };
   const nickInput = panel.querySelector('#dyNick'); nickInput.value = nick;
   nickInput.onchange = () => {
@@ -111,9 +111,9 @@
   panel.querySelector('#dyQuit').onclick = () => { location.href = 'index.html'; };
   const sw = panel.querySelector('#dySwChat');
   sw.onclick = () => { chat.style.display = sw.classList.toggle('off') ? 'none' : ''; };
-  ws.onopen = () => ws.send(JSON.stringify({ t: 'nick', nick }));
-  ws.onclose = () => { online.textContent = '🔴 联机已断开'; };
-  ws.onmessage = e => {
+  function onOpen(){ ws.send(JSON.stringify({ t: 'nick', nick })); render(); }
+  function onClose(){ online.textContent = '🔴 联机已断开，重连中…'; setTimeout(connect, 3000); }
+  function onMsg(e){
     const m = JSON.parse(e.data);
     if (m.t === 'welcome') { m.players.forEach(p => players.set(p.id, p)); render(); line('已进入联机一服，你是「' + esc(nick) + '」', true); }
     else if (m.t === 'join') { players.set(m.player.id, m.player); render(); }
@@ -126,6 +126,7 @@
     const text = input.value.trim(); if (!text) return;
     ws.send(JSON.stringify({ t: 'chat', text })); input.value = '';
   }
+  connect();
   chat.querySelector('#dySend').onclick = send;
   input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); e.stopPropagation(); });
 })();
