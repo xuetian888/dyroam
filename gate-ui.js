@@ -96,7 +96,7 @@
     d.innerHTML = html; msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
     while (msgs.children.length > 60) msgs.firstChild.remove();
   }
-  function render() { online.textContent = '🟢 联机一服 · ' + Math.max(1, players.size) + ' 人在线 · 设置'; }
+  function render() { online.textContent = '🟢 联机一服 · ' + Math.max(1, new Set([...players.values()].map(p=>p.nick)).size) + ' 人在线 · 设置'; }
   online.onclick = () => { panel.style.display = panel.style.display === 'block' ? 'none' : 'block'; };
   const nickInput = panel.querySelector('#dyNick'); nickInput.value = nick;
   nickInput.onchange = () => {
