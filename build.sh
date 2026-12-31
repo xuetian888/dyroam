@@ -7,3 +7,5 @@ rm -rf dist/together dist/field dist/film dist/guide.html dist/cooperate.html di
 grep -rl "dayu-campus-mail.jelsonwang\|formspree.io" dist | xargs sed -i 's|https://dayu-campus-mail.jelsonwang.chatgpt.site|https://dyroam.invalid|g; s|https://formspree.io/f/[a-z]*|https://dyroam.invalid/f|g' || true
 cp /tmp/src/LICENSE dist/LICENSE.txt || true
 find dist -type f | wc -l
+cp dist/index.html dist/campus.html
+cp home.html dist/index.html
