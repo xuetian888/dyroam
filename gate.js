@@ -18,3 +18,16 @@
   };
   addEventListener('touchend', go); addEventListener('click', go);
 })();
+// 全屏按钮：单机联机都在，右下角
+(function () {
+  const b = document.createElement('button');
+  b.textContent = '⛶ 全屏';
+  b.style.cssText = 'position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 86px);z-index:100002;' +
+    'border:1px solid rgba(0,0,0,.06);border-radius:99px;background:rgba(255,255,255,.9);backdrop-filter:blur(18px);' +
+    'padding:11px 18px;font-size:14px;font-weight:600;color:#1d1d1f;box-shadow:0 12px 32px rgba(0,0,0,.18);cursor:pointer;min-height:44px';
+  b.onclick = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen?.().catch(() => {});
+  };
+  document.body.appendChild(b);
+})();
