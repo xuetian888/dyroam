@@ -49,8 +49,8 @@
 })();
 // 删除原场景「隐藏 NPC」按钮（单机联机都删）
 (function () {
-  const kill = () => document.querySelectorAll('button').forEach(b => {
-    if (b.textContent.includes('隐藏 NPC') || b.textContent.includes('隐藏NPC')) b.remove();
+  const kill = () => document.querySelectorAll('button,[role=button],a,div').forEach(b => {
+    if (b.children.length===0 && (b.textContent.includes('隐藏 NPC') || b.textContent.includes('隐藏NPC'))) (b.closest('button')||b).remove();
   });
   addEventListener('DOMContentLoaded', () => {
     new MutationObserver(kill).observe(document.documentElement, { childList: true, subtree: true });

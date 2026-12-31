@@ -63,7 +63,7 @@
     '<div class="row"><span>全屏</span><button id="dyFull">开启全屏</button></div>' +
     '<div class="row"><span>退出联机</span><button id="dyQuit" style="background:#ff3b30">回首页</button></div>';
   const chatBtn = document.createElement('button'); chatBtn.id = 'dyChatBtn'; chatBtn.textContent = '💬';
-  document.body.append(online, chat, panel, chatBtn);
+  document.documentElement.append(online, chat, panel, chatBtn);
   if (matchMedia('(pointer:coarse)').matches) chat.classList.add('collapsed');
   chatBtn.onclick = () => chat.classList.toggle('collapsed');
   const msgs = chat.querySelector('#dyMsgs'), input = chat.querySelector('#dyInput');

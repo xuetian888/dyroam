@@ -29,5 +29,5 @@
     if (document.fullscreenElement) document.exitFullscreen();
     else document.documentElement.requestFullscreen?.().catch(() => {});
   };
-  document.body.appendChild(b);
+  document.documentElement.appendChild(b);
 })();
