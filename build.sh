@@ -10,3 +10,5 @@ find dist -type f | wc -l
 cp dist/index.html dist/campus.html
 cp home.html dist/index.html
 cp demo.html dist/demo.html
+cp online.js dist/online.js
+python3 -c "import pathlib; p=pathlib.Path('dist/scene.html'); s=p.read_text(); s=s.replace('</body>','<script src=\"online.js\"></script></body>',1); p.write_text(s)"
