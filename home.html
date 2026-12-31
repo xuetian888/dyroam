@@ -104,17 +104,24 @@ document.getElementById('sSolo').onclick=()=>{localStorage.setItem('dyroam-onlin
 document.getElementById('sOnline').onclick=()=>{localStorage.setItem('dyroam-online','1');location.href=target+'?online=1'};
 document.getElementById('mClose').onclick=()=>mask.classList.remove('show');
 mask.onclick=e=>{if(e.target===mask)mask.classList.remove('show')};
-async function pingServer(){
+function pingServer(){
   const el=document.getElementById('pingOnline');
-  const t0=performance.now();
-  try{
-    const r=await fetch('https://ws.ixueyn.dpdns.org/health',{cache:'no-store'});
-    const ms=Math.round(performance.now()-t0);
-    const d=await r.json();
-    const n=Object.values(d.rooms||{}).reduce((a,b)=>a+b,0);
-    el.textContent=ms+' ms · '+n+' 人在线';
-    el.style.color=ms<120?'#34c759':ms<300?'#ff9500':'#ff3b30';
-  }catch{ el.textContent='连接失败'; el.style.color='#ff3b30'; }
+  let ws; try{ ws=new WebSocket('wss://ws.ixueyn.dpdns.org/?map=dayu'); }catch{ el.textContent='连接失败'; return; }
+  let best=1e9,count=0,online=0;
+  const timer=setTimeout(()=>{ try{ws.close()}catch{} if(best===1e9){el.textContent='连接失败';el.style.color='#ff3b30';} },6000);
+  ws.onmessage=e=>{
+    const m=JSON.parse(e.data);
+    if(m.t==='welcome'){ online=m.players.length; ws.send(JSON.stringify({t:'ping',ts:performance.now()})); }
+    else if(m.t==='pong'){
+      best=Math.min(best,Math.round(performance.now()-m.ts)); count++;
+      if(count<3) setTimeout(()=>ws.send(JSON.stringify({t:'ping',ts:performance.now()})),150);
+      else{ clearTimeout(timer); ws.close();
+        el.textContent=best+' ms · '+Math.max(0,online-1)+' 人在线';
+        el.style.color=best<120?'#34c759':best<300?'#ff9500':'#ff3b30';
+      }
+    }
+  };
+  ws.onerror=()=>{ clearTimeout(timer); el.textContent='连接失败'; el.style.color='#ff3b30'; };
 }
-pingServer(); setInterval(pingServer,8000);
+pingServer(); setInterval(pingServer,15000);
 </script></body></html>
