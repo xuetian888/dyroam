@@ -62,3 +62,12 @@ setInterval(() => {
   document.querySelectorAll('button').forEach(b => { if (b.textContent.includes('隐藏 NPC')) b.remove(); });
 }, 800);
 (function(){const s=document.createElement('style');s.textContent='#mlNpc{display:none!important}';(document.head||document.documentElement).appendChild(s);})();
+setInterval(() => {
+  const walk = root => {
+    root.querySelectorAll?.('*').forEach(el => {
+      if (el.id === 'mlNpc') el.remove();
+      if (el.shadowRoot) walk(el.shadowRoot);
+    });
+  };
+  walk(document);
+}, 800);
