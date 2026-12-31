@@ -108,7 +108,7 @@ function enterMap(url){
   f.src=url; f.allow='fullscreen; clipboard-write';
   f.style.cssText='width:100%;height:100%;border:none;display:block';
   wrap.appendChild(f); document.body.appendChild(wrap);
-  wrap.requestFullscreen?.().catch(()=>{});
+  wrap.requestFullscreen?.({navigationUI:'hide'}).then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>{});
   history.pushState({map:1},'');
   addEventListener('popstate',()=>{wrap.remove();if(document.fullscreenElement)document.exitFullscreen();},{once:true});
 }
