@@ -46,3 +46,25 @@
   kill();
 })();
 (function(){const s=document.createElement('style');s.textContent='#mlNpc{display:none!important}';document.head.appendChild(s);})();
+// 场景 iframe 是 srcdoc 组装的：拦截 srcdoc 赋值，把联机层注入组装结果
+(function () {
+  if (!new URLSearchParams(location.search).has('online')) return;
+  const desc = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, 'srcdoc');
+  if (!desc || !desc.set) return;
+  let payload = null;
+  Promise.all([
+    fetch('hook.js').then(r => r.text()),
+    fetch('online.js').then(r => r.text())
+  ]).then(([h, o]) => { payload = '<script>' + h + '<\/script><script>window.name="dyonline";' + o + '<\/script>'; })
+    .catch(() => {});
+  Object.defineProperty(HTMLIFrameElement.prototype, 'srcdoc', {
+    configurable: true,
+    get() { return desc.get.call(this); },
+    set(v) {
+      if (payload && typeof v === 'string' && v.includes('</body>') && !v.includes('dyroam-online')) {
+        v = v.replace('</body>', '<!--dyroam-online-->' + payload + '</body>');
+      }
+      desc.set.call(this, v);
+    }
+  });
+})();
