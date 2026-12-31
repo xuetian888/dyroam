@@ -57,3 +57,7 @@
     kill();
   });
 })();
+setInterval(() => {
+  document.getElementById('mlNpc')?.remove();
+  document.querySelectorAll('button').forEach(b => { if (b.textContent.includes('隐藏 NPC')) b.remove(); });
+}, 800);
