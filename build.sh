@@ -14,7 +14,7 @@ cp online.js dist/online.js
 cp hook.js dist/hook.js
 cp gate.js dist/gate.js
 cp gate-ui.js dist/gate-ui.js
-python3 -c "import pathlib; p=pathlib.Path('dist/campus.html'); s=p.read_text(); s=s.rsplit('</body>',1)[0]+'<script src=\"gate-ui.js?v=1798720357\"></script></body>'+s.rsplit('</body>',1)[1]; p.write_text(s)"
-python3 -c "import pathlib; p=pathlib.Path('dist/campus.html'); s=p.read_text(); s=s.rsplit('</body>',1)[0]+'<script src=\"gate.js?v=1798720357\"></script></body>'+s.rsplit('</body>',1)[1]; p.write_text(s)"
-python3 -c "import pathlib; p=pathlib.Path('dist/scene.html'); s=p.read_text(); s=s.replace('<head>','<head><script src=\"hook.js?v=1798720357\"></script>',1); p.write_text(s)"
-python3 -c "import pathlib; p=pathlib.Path('dist/scene.html'); s=p.read_text(); s=s.rsplit('</body>',1)[0]+'<script src=\"online.js?v=1798720357\"></script></body>'+s.rsplit('</body>',1)[1]; p.write_text(s)"
+python3 -c "import pathlib; p=pathlib.Path('dist/campus.html'); s=p.read_text(); s=s.rsplit('</body>',1)[0]+'<script src=\"gate-ui.js?v=1798721096\"></script></body>'+s.rsplit('</body>',1)[1]; p.write_text(s)"
+python3 -c "import pathlib; p=pathlib.Path('dist/campus.html'); s=p.read_text(); s=s.rsplit('</body>',1)[0]+'<script src=\"gate.js?v=1798721096\"></script></body>'+s.rsplit('</body>',1)[1]; p.write_text(s)"
+python3 -c "import pathlib; p=pathlib.Path('dist/scene.html'); s=p.read_text(); s=s.replace('<head>','<head><script src=\"hook.js?v=1798721096\"></script>',1); p.write_text(s)"
+python3 -c "import pathlib; p=pathlib.Path('dist/scene.html'); s=p.read_text(); s=s.rsplit('</body>',1)[0]+'<script src=\"online.js?v=1798721096\"></script></body>'+s.rsplit('</body>',1)[1]; p.write_text(s)"
