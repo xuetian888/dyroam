@@ -173,7 +173,7 @@
     if (!figureFn) figureFn = window.__dyFindFigure && window.__dyFindFigure();
     if (!figureFn) return;
     try {
-      p.model = figureFn({});
+      const f = figureFn({}, true); p.model = f.root || f;
       window.__dyScene.add(p.model);
     } catch {}
   }

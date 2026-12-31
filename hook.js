@@ -38,7 +38,7 @@
           if (typeof f !== 'function' || f.length > 2) continue;
           try {
             const r = f({});
-            if (r && r.isGroup && r.children && r.children.length > 3) { figure = f; return f; }
+            const root = r && (r.root || r); if (root && root.isGroup && root.children && root.children.length > 0) { figure = f; return f; }
           } catch {}
         }
       }
