@@ -15,10 +15,10 @@ cp hook.js dist/hook.js
 printf 'self.addEventListener("install",e=>self.skipWaiting());self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.map(c=>caches.delete(c)))).then(()=>self.registration.unregister()))});' > dist/sw.js
 cp gate.js dist/gate.js
 cp gate-ui.js dist/gate-ui.js
-python3 -c "import pathlib; p=pathlib.Path('dist/campus.html'); s=p.read_text(); s=s.rsplit('</body>',1)[0]+'<script src=\"gate-ui.js?v=1798722836\"></script></body>'+s.rsplit('</body>',1)[1]; p.write_text(s)"
-python3 -c "import pathlib; p=pathlib.Path('dist/campus.html'); s=p.read_text(); s=s.rsplit('</body>',1)[0]+'<script src=\"gate.js?v=1798722836\"></script></body>'+s.rsplit('</body>',1)[1]; p.write_text(s)"
-python3 -c "import pathlib; p=pathlib.Path('dist/scene.html'); s=p.read_text(); s=s.replace('<head>','<head><script src=\"hook.js?v=1798722836\"></script>',1); p.write_text(s)"
-python3 -c "import pathlib; p=pathlib.Path('dist/scene.html'); s=p.read_text(); s=s.rsplit('</body>',1)[0]+'<script src=\"online.js?v=1798722836\"></script></body>'+s.rsplit('</body>',1)[1]; p.write_text(s)"
+python3 -c "import pathlib; p=pathlib.Path('dist/campus.html'); s=p.read_text(); s=s.rsplit('</body>',1)[0]+'<script src=\"gate-ui.js?v=1798723048\"></script></body>'+s.rsplit('</body>',1)[1]; p.write_text(s)"
+python3 -c "import pathlib; p=pathlib.Path('dist/campus.html'); s=p.read_text(); s=s.rsplit('</body>',1)[0]+'<script src=\"gate.js?v=1798723048\"></script></body>'+s.rsplit('</body>',1)[1]; p.write_text(s)"
+python3 -c "import pathlib; p=pathlib.Path('dist/scene.html'); s=p.read_text(); s=s.replace('<head>','<head><script src=\"hook.js?v=1798723048\"></script>',1); p.write_text(s)"
+python3 -c "import pathlib; p=pathlib.Path('dist/scene.html'); s=p.read_text(); s=s.rsplit('</body>',1)[0]+'<script src=\"online.js?v=1798723048\"></script></body>'+s.rsplit('</body>',1)[1]; p.write_text(s)"
 python3 - <<'PY'
 import pathlib
 for name in ['dist/campus.html','dist/scene.html']:
