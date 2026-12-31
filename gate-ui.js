@@ -110,8 +110,8 @@
     const m = JSON.parse(e.data);
     if (m.t === 'welcome') { m.players.forEach(p => players.set(p.id, p)); render(); line('已进入联机一服，你是「' + esc(nick) + '」', true); }
     else if (m.t === 'join') { players.set(m.player.id, m.player); render(); }
-    else if (m.t === 'leave') { const p = players.get(m.id); if (p) line(esc(p.nick) + ' 离开了', true); players.delete(m.id); render(); }
-    else if (m.t === 'nick') { const p = players.get(m.id); if (p) { if (p.nick !== m.nick) line(esc(m.nick) + ' 来了', true); p.nick = m.nick; } }
+    else if (m.t === 'leave') { players.delete(m.id); render(); }
+    else if (m.t === 'nick') { const p = players.get(m.id); if (p) {  p.nick = m.nick; } }
     else if (m.t === 'chat') line('<b>' + esc(m.nick) + '</b> ' + esc(m.text));
     else if (m.t === 'pm') line('<b>私聊 ' + esc(m.nick) + '</b> ' + esc(m.text));
   };
