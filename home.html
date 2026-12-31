@@ -3,49 +3,74 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>大余漫游 dyroam</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#0d1512;color:#e8f0ea;min-height:100vh}
-header{padding:64px 20px 10px;text-align:center;background:radial-gradient(ellipse at 50% -20%,#1e4d33 0%,#0d1512 65%)}
-h1{margin:0;font-size:46px;letter-spacing:10px;text-shadow:0 2px 24px rgba(80,220,150,.35)}
-.sub{margin-top:12px;color:#9db8a8;font-size:14px;letter-spacing:2px}
-main{max-width:1020px;margin:0 auto;padding:20px 16px 110px}
-h2{font-size:18px;margin:36px 4px 14px;color:#cfe6d6;display:flex;align-items:center;gap:10px}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#08110c;color:#eef6f0;min-height:100vh;overflow-x:hidden}
+.hero{position:relative;min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:70px 20px 90px;overflow:hidden}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.15)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,18,11,.45),rgba(5,18,11,.25) 45%,#08110c 96%)}
+.hero>*{position:relative;z-index:2}
+.logo{font-size:64px;font-weight:900;letter-spacing:14px;text-shadow:0 4px 34px rgba(0,0,0,.75),0 0 44px rgba(90,255,170,.35)}
+.logo span{color:#7dffb0}
+.slogan{margin-top:16px;font-size:16px;letter-spacing:6px;color:#dff3e4;text-shadow:0 2px 14px rgba(0,0,0,.8)}
+.start{margin-top:38px;border:none;cursor:pointer;font-size:19px;font-weight:800;letter-spacing:4px;color:#06240f;background:linear-gradient(180deg,#a7ffc4,#4ade80);padding:17px 58px;border-radius:99px;box-shadow:0 10px 36px rgba(74,222,128,.45),inset 0 1px 0 #fff9;transition:.15s}
+.start:hover{transform:translateY(-2px) scale(1.02)}
+.serverline{margin-top:18px;font-size:13px;color:#c9e6d2;text-shadow:0 1px 8px #000}
+.serverline b{color:#7dffb0}
+main{max-width:1080px;margin:-46px auto 0;position:relative;z-index:3;padding:0 16px 120px}
+h2{font-size:20px;margin:40px 4px 16px;display:flex;align-items:center;gap:10px;letter-spacing:2px}
+h2::before{content:"";width:4px;height:20px;background:#4ade80;border-radius:2px}
 h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#2c4a38,transparent)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
-.card{position:relative;border:1px solid #24402f;border-radius:16px;padding:22px;background:linear-gradient(160deg,#16241c,#101a14);cursor:pointer;transition:.15s;overflow:hidden}
-.card:hover{transform:translateY(-3px);border-color:#3f7d58;box-shadow:0 12px 32px rgba(0,0,0,.45)}
-.card.locked{opacity:.55;cursor:default}.card.locked:hover{transform:none;box-shadow:none;border-color:#24402f}
-.card .t{font-size:21px;font-weight:700}
-.card .d{margin-top:9px;color:#93ab9c;font-size:13.5px;line-height:1.65}
-.tag{display:inline-block;margin-top:14px;font-size:12px;padding:3px 10px;border-radius:99px;background:#173d28;color:#6fe3a1;border:1px solid #256b42}
-.tag.soon{background:#1a2420;color:#7d8f85;border-color:#2a3830}
-#modeBtn{position:fixed;right:18px;bottom:18px;z-index:30;border:1px solid #2f6b47;background:#14301f;color:#a9f0c4;border-radius:99px;padding:13px 20px;font-size:15px;font-weight:650;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.5)}
-#modeBtn:active{transform:scale(.97)}
-#mask{position:fixed;inset:0;background:rgba(4,10,7,.72);display:none;align-items:center;justify-content:center;z-index:40;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.card{position:relative;border-radius:18px;overflow:hidden;cursor:pointer;border:1px solid #2a4a36;background:#101c14;transition:.18s}
+.card:hover{transform:translateY(-4px);border-color:#4ade80;box-shadow:0 18px 44px rgba(0,0,0,.55)}
+.card .cover{height:168px;position:relative}
+.card .cover img{width:100%;height:100%;object-fit:cover;display:block}
+.card .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(6,16,10,.92))}
+.card .name{position:absolute;left:18px;bottom:12px;z-index:2;font-size:24px;font-weight:800;text-shadow:0 2px 12px #000}
+.card .body{padding:14px 18px 18px;color:#9db8a8;font-size:13.5px;line-height:1.65}
+.tag{position:absolute;top:12px;right:12px;z-index:2;font-size:12px;font-weight:700;padding:4px 11px;border-radius:99px;background:rgba(10,40,22,.85);color:#7dffb0;border:1px solid #2f7d4f;backdrop-filter:blur(4px)}
+.tag.soon{background:rgba(20,26,22,.85);color:#93a89a;border-color:#3a4a40}
+.card.locked{cursor:default}.card.locked:hover{transform:none;border-color:#2a4a36;box-shadow:none}
+.card.locked .cover{background:linear-gradient(150deg,#1b2f22,#0e1a12);display:flex;align-items:center;justify-content:center;font-size:52px}
+#modeBtn{position:fixed;right:18px;bottom:18px;z-index:30;border:1px solid #2f6b47;background:rgba(16,40,25,.92);color:#a9f0c4;border-radius:99px;padding:14px 22px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.55);backdrop-filter:blur(6px)}
+#mask{position:fixed;inset:0;background:rgba(3,9,6,.78);display:none;align-items:center;justify-content:center;z-index:40;padding:18px;backdrop-filter:blur(3px)}
 #mask.show{display:flex}
-.panel{background:#121e16;border:1px solid #2c4a38;border-radius:18px;max-width:440px;width:100%;padding:26px;box-shadow:0 24px 64px rgba(0,0,0,.6)}
-.panel h3{margin:0 0 4px;font-size:21px}
-.panel .hint{color:#8fa89a;font-size:13px;margin-bottom:18px}
-.server{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#18271d;border:1px solid #2c4a38;color:#e8f0ea;border-radius:12px;padding:15px 16px;margin-bottom:11px;cursor:pointer;font-size:15px}
-.server:hover{border-color:#3f7d58;background:#1b2f21}
-.server .dot{width:9px;height:9px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;flex:none}
-.server .dot.off{background:#5b6b61;box-shadow:none}
-.server small{display:block;color:#8fa89a;font-size:12px;margin-top:3px}
-.server .n{margin-left:auto;color:#6fe3a1;font-size:13px;flex:none}
-.close{width:100%;background:none;border:none;color:#8fa89a;padding:8px;cursor:pointer;font-size:14px}
-footer{text-align:center;color:#5f7267;font-size:12.5px;padding:20px}
+.panel{background:linear-gradient(165deg,#16241b,#0e1a12);border:1px solid #2f5a40;border-radius:20px;max-width:450px;width:100%;padding:28px;box-shadow:0 28px 70px rgba(0,0,0,.65)}
+.panel h3{margin:0;font-size:23px}.panel .hint{color:#8fa89a;font-size:13px;margin:6px 0 20px}
+.server{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:#18271d;border:1px solid #2c4a38;color:#eef6f0;border-radius:14px;padding:16px;margin-bottom:12px;cursor:pointer;font-size:16px;font-weight:650}
+.server:hover{border-color:#4ade80;background:#1c3122}
+.dot{width:10px;height:10px;border-radius:50%;background:#4ade80;box-shadow:0 0 10px #4ade80;flex:none}
+.dot.off{background:#5b6b61;box-shadow:none}
+.server small{display:block;color:#8fa89a;font-size:12px;margin-top:3px;font-weight:400}
+.server .n{margin-left:auto;color:#7dffb0;font-size:13px;flex:none}
+.close{width:100%;background:none;border:none;color:#8fa89a;padding:9px;cursor:pointer;font-size:14px}
+footer{text-align:center;color:#5f7267;font-size:12.5px;padding:26px}
+@media(max-width:560px){.logo{font-size:44px;letter-spacing:8px}.hero{min-height:56vh}}
 </style></head><body>
-<header><h1>大余漫游</h1><div class="sub">DYROAM · 走进大余的学校与山水</div></header>
+<section class="hero">
+<img class="bg" src="print/new-front.png" alt="">
+<div class="logo">大余<span>漫游</span></div>
+<div class="slogan">走 进 大 余 的 学 校 与 山 水</div>
+<button class="start" id="startBtn">开始漫游</button>
+<div class="serverline">当前模式 <b id="modeTxt">单机</b> · 地图持续扩展中</div>
+</section>
 <main>
 <h2>🏫 学校</h2>
 <div class="grid">
-<div class="card" data-map="大余中学" data-url="campus.html"><div class="t">大余中学</div><div class="d">新校区与老校区双校区三维漫游，自由步行、骑行往返两校。</div><span class="tag">已开放</span></div>
-<div class="card locked"><div class="t">更多学校</div><div class="d">大余县其他学校陆续加入中。</div><span class="tag soon">筹备中</span></div>
+<div class="card" data-map="大余中学" data-url="campus.html">
+<div class="cover"><img src="print/facades.png" alt=""><span class="tag">已开放</span><div class="name">大余中学</div></div>
+<div class="body">新校区与老校区双校区三维漫游。自由步行、骑行往返两校，教室、操场、公告栏都能逛。</div></div>
+<div class="card locked"><div class="cover">🏫<span class="tag soon">筹备中</span><div class="name">更多学校</div></div>
+<div class="body">大余县其他学校陆续加入，敬请期待。</div></div>
 </div>
 <h2>⛰️ 景点</h2>
 <div class="grid">
-<div class="card locked"><div class="t">丫山</div><div class="d">大余的山，漫游版筹备中。</div><span class="tag soon">筹备中</span></div>
-<div class="card locked"><div class="t">梅关古道</div><div class="d">千年驿道，漫游版筹备中。</div><span class="tag soon">筹备中</span></div>
-<div class="card locked"><div class="t">更多景点</div><div class="d">大余县景点陆续加入中。</div><span class="tag soon">筹备中</span></div>
+<div class="card locked"><div class="cover">⛰️<span class="tag soon">筹备中</span><div class="name">丫山</div></div>
+<div class="body">大余的山，漫游版筹备中。</div></div>
+<div class="card locked"><div class="cover">🛤️<span class="tag soon">筹备中</span><div class="name">梅关古道</div></div>
+<div class="body">千年驿道，漫游版筹备中。</div></div>
+<div class="card locked"><div class="cover">🌄<span class="tag soon">筹备中</span><div class="name">更多景点</div></div>
+<div class="body">大余县景点陆续加入，敬请期待。</div></div>
 </div>
 </main>
 <footer>大余漫游 dyroam · 校园部分基于 DayuCampus 开源项目（MIT）</footer>
@@ -53,20 +78,18 @@ footer{text-align:center;color:#5f7267;font-size:12.5px;padding:20px}
 <div id="mask"><div class="panel">
 <h3 id="mTitle">选择服务器</h3><div class="hint">选择进入方式</div>
 <button class="server" id="sSolo"><span class="dot"></span><span>单机漫游<small>一个人逛，不需要服务器</small></span><span class="n">进入</span></button>
-<button class="server" id="sOnline"><span class="dot off"></span><span>联机一服<small>多人同屏 · 气泡聊天</small></span><span class="n">筹备中</span></button>
+<button class="server" id="sOnline"><span class="dot off"></span><span>联机一服<small>多人同屏 · 气泡聊天 · 聊天总框</small></span><span class="n">筹备中</span></button>
 <button class="close" id="mClose">取消</button>
 </div></div>
 <script>
-let mode=localStorage.getItem('dyroam-mode')||'solo',target=null;
+let mode=localStorage.getItem('dyroam-mode')||'solo',target='campus.html',mapName='大余中学';
 const btn=document.getElementById('modeBtn'),mask=document.getElementById('mask');
-function render(){btn.textContent='模式：'+(mode==='solo'?'单机':'联机')+' ▸'}
-btn.onclick=()=>{mode=mode==='solo'?'online':'solo';localStorage.setItem('dyroam-mode',mode);render()};
-render();
-document.querySelectorAll('.card[data-url]').forEach(c=>c.onclick=()=>{
- target=c.dataset.url;document.getElementById('mTitle').textContent=c.dataset.map;
- document.getElementById('sOnline').querySelector('.n').textContent=mode==='online'?'筹备中':'筹备中';
- mask.classList.add('show')});
-document.getElementById('sSolo').onclick=()=>{if(target)location.href=target};
+function render(){btn.textContent='模式：'+(mode==='solo'?'单机':'联机')+' ▸';document.getElementById('modeTxt').textContent=mode==='solo'?'单机':'联机'}
+btn.onclick=()=>{mode=mode==='solo'?'online':'solo';localStorage.setItem('dyroam-mode',mode);render()};render();
+function open(url,name){target=url;mapName=name;document.getElementById('mTitle').textContent=name+' · 选择服务器';mask.classList.add('show')}
+document.querySelectorAll('.card[data-url]').forEach(c=>c.onclick=()=>open(c.dataset.url,c.dataset.map));
+document.getElementById('startBtn').onclick=()=>open('campus.html','大余中学');
+document.getElementById('sSolo').onclick=()=>location.href=target;
 document.getElementById('sOnline').onclick=()=>alert('联机服务器筹备中，先单机逛逛');
 document.getElementById('mClose').onclick=()=>mask.classList.remove('show');
 mask.onclick=e=>{if(e.target===mask)mask.classList.remove('show')};
